@@ -28,13 +28,22 @@ void wolffAlgorithm(lattice2d &lattice, int size, int noIterations) {
         return;
     }
 
-    std::ofstream wolffDatFile(ENERGY_WOLFF_FILE);
-    if (!wolffDatFile.is_open()) {
+    // std::ofstream wolffDatFile(ENERGY_WOLFF_FILE);
+    std::ofstream fileEnergy(ENERGY_WOLFF_FILE);
+    std::ofstream fileMagne(MAGNETIZATION_WOLFF_FILE);
+
+
+    if (!fileEnergy.is_open()) {
         std::cerr << "Error opening " << ENERGY_WOLFF_FILE << std::endl;
         return;
     }
-
-    for (int i = 0; i < noIterations; i++) {
+    if (!fileMagne.is_open()) {
+        std::cerr << "Error opening " << MAGNETIZATION_WOLFF_FILE << std::endl;
+        return;
+    }
+    fileEnergy << 0 << " " << totalEnergy(lattice, size) << std::endl;
+    fileMagne << 0 << " " << totalMagnetization(lattice, size) << std::endl;
+    for (int i = 1; i < noIterations; i++) {
         // Step 1: Choose a Seed Spin randomly
         int seed_row = distribForLatticePoints(generator);
         int seed_col = distribForLatticePoints(generator);
@@ -56,11 +65,12 @@ void wolffAlgorithm(lattice2d &lattice, int size, int noIterations) {
         }
 
         // Record energy after the cluster flip
-        wolffDatFile << i << " " << totalEnergy(lattice, size) << std::endl;
+        fileEnergy << i << " " << totalEnergy(lattice, size) << std::endl;
+        fileMagne << i << " " << totalMagnetization(lattice, size) << std::endl;
     }
-
-    wolffDatFile.close();
-    std::cout << "Wolff simulation data saved to " << ENERGY_WOLFF_FILE << std::endl;
+    fileEnergy.close();
+    fileMagne.close();
+    std::cout << "Wolff simulation data saved to ./data" << std::endl;
 }
 
 std::vector<std::pair<int, int> > growCluster(lattice2d &lattice, int size, int start_row, int start_col) {
@@ -69,23 +79,17 @@ std::vector<std::pair<int, int> > growCluster(lattice2d &lattice, int size, int 
 
 
     lattice2d visitedLattice = generateVisitedBoolLattice(size);
-    // std::vector<std::vector<int>> visited(size, std::vector<bool>(size, false));
 
-    // Get the spin value of the seed. Only spins with this orientation can be added to cluster.
     int s_cluster_seed_spin_value = lattice[start_row][start_col];
 
-    // Calculate the Wolff bond probability (P_add)
-    // The formula is P_add = 1 - exp(-2 * beta * J)
+
     double p_add = 1.0 - std::exp(-2.0 * BETA_J); // If beta_times_J is already (beta*J)
 
-    // Alternative: If beta_times_J is just beta, then P_add = 1.0 - std::exp(-2.0 * beta_times_J * J);
 
-    // --- 1. Initialize the Cluster with the Seed Spin ---
     cluster.push_back({start_row, start_col});
     stack.push_back({start_row, start_col});
     visitedLattice[start_row][start_col] = 1;
 
-    // --- 2. Grow the Cluster (Loop while stack is not empty) ---
     while (!stack.empty()) {
         std::pair<int, int> current_spin_coords = stack.back();
         stack.pop_back();
@@ -102,19 +106,10 @@ std::vector<std::pair<int, int> > growCluster(lattice2d &lattice, int size, int 
             int nr = r + dr[i]; // Neighbor row
             int nc = c + dc[i]; // Neighbor column
 
-            // --- 3. Check Neighbor Conditions ---
-
-            // Condition A: Within Lattice Boundaries (Periodic Boundary Conditions could be applied here too)
             if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
-                // Condition B: Not Already Visited in this specific cluster growth step
                 if (visitedLattice[nr][nc] == 0) {
-                    // Condition C: Neighbor's Spin Orientation Matches the Cluster's Original Spin
                     if (lattice[nr][nc] == s_cluster_seed_spin_value) {
-                        // Condition D: Pass the Bond Probability Test
-                        // If a random number is less than P_add, add the neighbor to the cluster
                         if (probabilityGen(generator) < p_add) {
-                            // Use the global random number generator
-                            // If all conditions met, add neighbor to cluster
                             cluster.push_back({nr, nc});
                             stack.push_back({nr, nc}); // Add to stack for its neighbors to be checked
                             visitedLattice[nr][nc] = 1; // Mark as visited for this cluster growth

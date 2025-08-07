@@ -19,9 +19,12 @@ const std::string GIVEN_PARAMS_FILE = "./data/parameters.dat";
 
 const std::string FINAL_METRO_LATTICE_FILE = "./data/final_metropolis_lattice.dat";
 const std::string ENERGY_METRO_FILE = "./data/metropolis_Energy.dat";
+const std::string MAGNETIZATION_METRO_FILE = "./data/metropolis_Magnetization.dat";
+
 
 const std::string FINAL_WOLFF_LATTICE_FILE = "./data/final_wolff_lattice.dat";
 const std::string ENERGY_WOLFF_FILE = "./data/wolff_Energy.dat";
+const std::string MAGNETIZATION_WOLFF_FILE = "./data/wolff_Magnetization.dat";
 
 
 extern std::random_device rd;
@@ -45,5 +48,6 @@ void GivenParameters();
 
 lattice2d createCopyOfLattice(lattice2d &lattice);
 
+int totalMagnetization(lattice2d &lattice, int size);
 
 #endif

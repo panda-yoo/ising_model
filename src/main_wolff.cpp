@@ -13,7 +13,6 @@ void main_wolff(lattice2d lattice) {
 
     saveLattice(lattice, LATTICE_SIZE, FINAL_WOLFF_LATTICE_FILE); // Consistent naming
     std::cout << "\nFinal Total Energy (Wolff): " << totalEnergy(lattice, LATTICE_SIZE) << std::endl;
+    std::cout << "\nFinal Total Magnetization (Wolff): " << totalMagnetization(lattice, LATTICE_SIZE) << std::endl;
 
-    // Save simulation parameters (these are shared by both)
-    GivenParameters();
 }

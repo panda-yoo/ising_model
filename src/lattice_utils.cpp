@@ -84,6 +84,18 @@ float totalEnergy(lattice2d &lattice, int size) {
     return -(interactionEnergy + magneticEnergy);
 }
 
+int totalMagnetization(lattice2d &lattice, int size) {
+    int magnetizationSum = 0;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            magnetizationSum = magnetizationSum + lattice[i][j];
+        }
+    }
+
+    return magnetizationSum;
+}
+
 void showLattice(lattice2d &lattice, int size) {
     for (int i = 0; i < size; i++) {
         for (int j = 0; j < size; j++) {

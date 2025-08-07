@@ -9,8 +9,10 @@
 
 void metropolisAlgorithm(lattice2d &lattice, int size, int noIterations) {
     float currentTotalEnergy = totalEnergy(lattice, size);
+    int currentTotalMagnetization = totalMagnetization(lattice, size);
 
     std::ofstream fileEnergy(ENERGY_METRO_FILE);
+    std::ofstream fileMagne(MAGNETIZATION_METRO_FILE);
 
     try {
         std::filesystem::path dir = std::filesystem::path(ENERGY_METRO_FILE).parent_path();
@@ -26,8 +28,11 @@ void metropolisAlgorithm(lattice2d &lattice, int size, int noIterations) {
         std::cerr << "File cannot be opened :" << ENERGY_METRO_FILE << std::endl;
         return;
     }
+    fileEnergy << 0 << " " << currentTotalEnergy << std::endl;
+    // here total magnetization/no of all lattice points
+    fileMagne << 0 << " " << currentTotalMagnetization << std::endl;
 
-    for (int i = 0; i < noIterations; i++) {
+    for (int i = 1; i < noIterations; i++) {
         int row = distribForLatticePoints(generator);
         int col = distribForLatticePoints(generator);
 
@@ -74,13 +79,17 @@ void metropolisAlgorithm(lattice2d &lattice, int size, int noIterations) {
         // Apply flip if accepted
         if (acceptFlip) {
             lattice[row][col] = flippedSpin; // Flip the spin
-            currentTotalEnergy += totalDeltaE; // Update total energy
+            currentTotalEnergy = currentTotalEnergy + totalDeltaE; // Update total energy
+            currentTotalMagnetization = currentTotalMagnetization + flippedSpin; //update total Magnetization
         }
 
         // Write to file (iteration and current total energy)
         fileEnergy << i << " " << currentTotalEnergy << std::endl;
+        // here total magnetization/no of all lattice points
+        fileMagne << i << " " << currentTotalMagnetization << std::endl;
     }
 
     fileEnergy.close();
-    std::cout << "Metropolis simulation data written to " << ENERGY_METRO_FILE << std::endl;
+    fileMagne.close();
+    std::cout << "Metropolis simulation data saved to ./data" << std::endl;
 }
