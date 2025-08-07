@@ -1,6 +1,6 @@
 # Ising Model Simulation
 
-This repository contains a C++ implementation of a 2D Ising model simulation. This project was developed as a part of the course **PH755: Computational Physics** during the **first year of my second semester** for my **Master of Science in Physics** program.
+This repository contains a C++ implementation of a 2D Ising model simulation. This project was developed as a part of the course **PH755: Computational Physics** during **my second semester** for my **Master of Science in Physics** program.
 
 The project explores the magnetic properties of a system of spins on a square lattice using two different Monte Carlo algorithms: the **Metropolis algorithm** and the **Wolff algorithm**.
 
